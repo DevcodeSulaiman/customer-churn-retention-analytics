@@ -101,3 +101,12 @@ SELECT
 FROM customer_churn
 GROUP BY preferred_payment_mode
 ORDER BY observed_churn_rate_pct DESC;
+
+-- Show all six tenure and complaint groups, including unknown tenure.
+SELECT CASE WHEN tenure_months IS NULL THEN 'Unknown'
+            WHEN tenure_months <= 3 THEN 'New' ELSE 'Established' END AS tenure_status,
+       complaint_flag, COUNT(*) AS customers, SUM(churn) AS churners,
+       ROUND(100 * AVG(churn), 2) AS churn_pct
+FROM customer_churn
+GROUP BY tenure_status, complaint_flag
+ORDER BY churn_pct DESC;

@@ -29,7 +29,9 @@ SELECT
     COUNT(*) - COUNT(order_count) AS missing_order_count,
     ROUND((COUNT(*) - COUNT(order_count)) * 100.0 / COUNT(*), 2) AS missing_order_count_pct,
     COUNT(*) - COUNT(hours_spent_on_app) AS missing_app_hours_count,
-    COUNT(*) - COUNT(warehouse_to_home_km) AS missing_distance_count
+    COUNT(*) - COUNT(warehouse_to_home_km) AS missing_distance_count,
+    COUNT(*) - COUNT(coupons_used) AS missing_coupons,
+    COUNT(*) - COUNT(order_amount_hike_pct) AS missing_hike
 FROM customer_churn;
 
 -- 4. Data Quality Anomaly Flag Distribution
@@ -40,3 +42,16 @@ SELECT
     ROUND(AVG(churn) * 100, 2) AS observed_churn_rate_pct
 FROM customer_churn
 GROUP BY data_quality_flag;
+
+-- These exception counts should all be zero.
+SELECT COUNT(*) - COUNT(DISTINCT customer_id) AS duplicate_ids,
+       SUM(churn NOT IN (0,1) OR complaint_flag NOT IN (0,1)) AS invalid_flags,
+       SUM(NOT (tenure_missing <=> (tenure_months IS NULL))
+        OR NOT (recency_missing <=> (days_since_last_order IS NULL))
+        OR NOT (order_count_missing <=> (order_count IS NULL))) AS inconsistent_missing,
+       SUM(NOT (retention_segment <=> CASE
+           WHEN tenure_months <= 3 AND complaint_flag = 1 THEN '1. New + Complaint'
+           WHEN tenure_months <= 3 THEN '2. New + No Complaint'
+           WHEN tenure_months >= 4 AND complaint_flag = 1 THEN '3. Established + Complaint'
+           ELSE '4. Other' END)) AS inconsistent_segment
+FROM customer_churn;

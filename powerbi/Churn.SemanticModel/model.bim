@@ -1,0 +1,223 @@
+{
+  "name": "Churn",
+  "compatibilityLevel": 1600,
+  "model": {
+    "culture": "en-US",
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "tables": [
+      {
+        "name": "Customers",
+        "columns": [
+          {
+            "name": "Customer ID",
+            "sourceColumn": "customer_id",
+            "dataType": "int64",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Churn",
+            "sourceColumn": "churn",
+            "dataType": "int64",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Tenure",
+            "sourceColumn": "tenure_bucket",
+            "dataType": "string",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Recency",
+            "sourceColumn": "recency_segment",
+            "dataType": "string",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Orders last month",
+            "sourceColumn": "order_frequency_segment",
+            "dataType": "string",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Category",
+            "sourceColumn": "preferred_order_category",
+            "dataType": "string",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Payment",
+            "sourceColumn": "preferred_payment_mode",
+            "dataType": "string",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Segment",
+            "sourceColumn": "retention_segment",
+            "dataType": "string",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Complaint flag",
+            "sourceColumn": "complaint_flag",
+            "dataType": "int64",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "City tier",
+            "sourceColumn": "city_tier",
+            "dataType": "int64",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Login device",
+            "sourceColumn": "preferred_login_device",
+            "dataType": "string",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Gender",
+            "sourceColumn": "gender",
+            "dataType": "string",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Satisfaction",
+            "sourceColumn": "satisfaction_score",
+            "dataType": "int64",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Order count",
+            "sourceColumn": "order_count",
+            "dataType": "int64",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Unknown tenure",
+            "sourceColumn": "tenure_missing",
+            "dataType": "int64",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Complaint",
+            "sourceColumn": "Complaint",
+            "dataType": "string",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Action",
+            "sourceColumn": "Action",
+            "dataType": "string",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Customers",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Bytes = if CsvPath = \"\" then Web.Contents(\"https://raw.githubusercontent.com/DevcodeSulaiman/customer-churn-retention-analytics/99f7fc2e4c49fca7c3edb5541d069209551c3386/data/cleaned/customer_churn_cleaned.csv\") else File.Contents(CsvPath),",
+                "    Source = Csv.Document(Bytes, [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    Missing = Table.ReplaceValue(Headers,\"\",null,Replacer.ReplaceValue,Table.ColumnNames(Headers)),",
+                "    Typed = Table.TransformColumnTypes(Missing, {{\"customer_id\", Int64.Type}, {\"churn\", Int64.Type}, {\"complaint_flag\", Int64.Type}, {\"city_tier\", Int64.Type}, {\"satisfaction_score\", Int64.Type}, {\"order_count\", Int64.Type}, {\"tenure_missing\", Int64.Type}}, \"en-US\"),",
+                "    Buckets = Table.ReplaceValue(Typed,null,\"Unknown\",Replacer.ReplaceValue,{\"tenure_bucket\",\"recency_segment\",\"order_frequency_segment\"}),",
+                "    Status = Table.AddColumn(Buckets,\"Complaint\", each if [complaint_flag]=1 then \"Complaint\" else \"No complaint\", type text),",
+                "    Actions = Table.AddColumn(Status,\"Action\", each if [tenure_missing]=1 then \"Verify tenure\" else if [complaint_flag]=1 then \"Service recovery\" else if [retention_segment]=\"2. New + No Complaint\" then \"Onboarding\" else \"Monitor\", type text)",
+                "in",
+                "    Actions"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Customers",
+            "expression": "COUNTROWS(Customers)",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Churned",
+            "expression": "SUM(Customers[Churn])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Retained",
+            "expression": "[Customers] - [Churned]",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Churn rate",
+            "expression": "DIVIDE([Churned], [Customers])",
+            "formatString": "0.00%"
+          },
+          {
+            "name": "Retention rate",
+            "expression": "DIVIDE([Retained], [Customers])",
+            "formatString": "0.00%"
+          },
+          {
+            "name": "Priority customers",
+            "expression": "CALCULATE([Customers], KEEPFILTERS(Customers[Segment] <> \"4. Other\"))",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Priority churners",
+            "expression": "CALCULATE([Churned], KEEPFILTERS(Customers[Segment] <> \"4. Other\"))",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Priority coverage",
+            "expression": "DIVIDE([Priority churners], [Churned])",
+            "formatString": "0.00%"
+          },
+          {
+            "name": "Base share",
+            "expression": "DIVIDE([Customers], CALCULATE([Customers], ALLSELECTED(Customers[Segment])))",
+            "formatString": "0.00%"
+          },
+          {
+            "name": "Churn share",
+            "expression": "DIVIDE([Churned], CALCULATE([Churned], ALLSELECTED(Customers[Segment])))",
+            "formatString": "0.00%"
+          },
+          {
+            "name": "At 10% reduction",
+            "expression": "ROUND([Priority churners] * 0.1, 0)",
+            "formatString": "#,0"
+          },
+          {
+            "name": "At 20% reduction",
+            "expression": "ROUND([Priority churners] * 0.2, 0)",
+            "formatString": "#,0"
+          },
+          {
+            "name": "6+ orders with complaint",
+            "expression": "CALCULATE([Customers], KEEPFILTERS(Customers[Order count] >= 6), KEEPFILTERS(Customers[Complaint flag] = 1))",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Overlay churn rate",
+            "expression": "CALCULATE([Churn rate], KEEPFILTERS(Customers[Order count] >= 6), KEEPFILTERS(Customers[Complaint flag] = 1))",
+            "formatString": "0.00%"
+          },
+          {
+            "name": "Unknown tenure complaints",
+            "expression": "CALCULATE([Customers], KEEPFILTERS(Customers[Unknown tenure] = 1), KEEPFILTERS(Customers[Complaint flag] = 1))",
+            "formatString": "#,0"
+          }
+        ]
+      }
+    ],
+    "expressions": [
+      {
+        "name": "CsvPath",
+        "kind": "m",
+        "expression": "\"\" meta [IsParameterQuery=true, Type=\"Text\", IsParameterQueryRequired=false]"
+      }
+    ]
+  }
+}

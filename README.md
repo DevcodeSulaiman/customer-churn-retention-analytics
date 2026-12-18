@@ -8,12 +8,9 @@ An end-to-end customer churn and retention analytics project focused on identify
 
 ---
 
-> 🚧 **Project Status: Work in Progress**
-> 
-> - **Completed:** Data Cleaning, Feature Engineering, SQL Schema & Validation, SQL Analytical Queries, Behavioural Churn Analysis, Retention Segmentation Framework, Retention Opportunity Scenario Analysis, Portfolio Documentation.
-> - **In Progress / Planned:** Interactive Power BI Dashboard, Baseline Churn Prediction Model (ML).
+[Notebook](notebooks/data_cleaning_and_analysis.ipynb) · [SQL](sql) · [Power BI project](powerbi) · [Classification benchmark](python/benchmark.py) · [Findings](reports/analysis_notes.md)
 
----
+The bundled workbook is a static e-commerce snapshot. This project measures historical patterns and tests classification on related records. It cannot establish when customers will leave or how many an intervention will save.
 
 ## Project Snapshot
 
@@ -34,7 +31,7 @@ An end-to-end customer churn and retention analytics project focused on identify
 
 > *"The company is losing customers. Who is likely to churn, what behaviour signals it early, and what retention action should the business take first?"*
 
-Customer acquisition costs significantly exceed retention costs. To protect customer lifetime value and optimize customer success allocation, this analysis answers the following core business questions:
+The following questions guide the analysis. Early warning and intervention effectiveness require additional longitudinal data.
 
 1. **What is the overall churn rate?**
 2. **How does customer tenure relate to churn?**
@@ -52,7 +49,8 @@ Customer acquisition costs significantly exceed retention costs. To protect cust
 - **Jupyter Notebook**
 - **MySQL 8.0+**
 - **SQL**
-- **Power BI** *(Planned)*
+- **Power BI Desktop** (PBIP / PBIR)
+- **Matplotlib and scikit-learn**
 - **Git / GitHub**
 
 ---
@@ -67,8 +65,8 @@ Customer acquisition costs significantly exceed retention costs. To protect cust
 | **SQL Setup & Import** | MySQL table DDL setup and automated Python batch ingestion script | Completed |
 | **Behavioural Analysis** | SQL & Python investigation of churn drivers (tenure, complaints, payment, category) | Completed |
 | **Retention Segmentation** | 4 mutually exclusive retention segments + secondary risk overlay | Completed |
-| **Power BI Dashboard** | 3-page interactive dashboard design & DAX measure specification | Planned |
-| **Churn Prediction** | Baseline ML classification modeling (Logistic Regression / Random Forest) | Optional |
+| **Power BI Dashboard** | Three report pages and an import model with 15 DAX measures | Desktop verification pending |
+| **Retrospective classification** | Prior, logistic regression and random forest with grouped evaluation | Evaluated |
 
 ---
 
@@ -76,14 +74,16 @@ Customer acquisition costs significantly exceed retention costs. To protect cust
 
 All findings reflect observed historical associations in the dataset:
 
-- **Tenure:** Churn is heavily front-loaded in the first 90 days. Customers in the `0–3 month` group showed an observed churn rate of **41.86%** (653 of 948 total churners), compared with **7.46%** for the `4–6 month` group, **5.68%** for `7–12 months`, and **6.48%** for `13–24 months`.
+- **Tenure:** Customers in the `0–3 month` group showed an observed churn rate of **41.86%** (653 of 948 total churners), compared with **7.46%** for the `4–6 month` group, **5.68%** for `7–12 months`, and **6.48%** for `13–24 months`.
 - **Complaints:** Customers with a registered complaint had an observed churn rate of **31.67%**, compared with **10.93%** among customers without a complaint (nearly 3x elevated risk).
 - **Recency (Days Since Last Order):** The `0–2 day` recency group had an observed churn rate of **24.92%**, compared to **13.86%** for `3–5 days`, **11.90%** for `6–10 days`, and **6.17%** for `11+ days`.
-- **Order Frequency:** Single-purchase (`18.05%` churn rate) and low-frequency (`2–3 orders`, `18.28%` churn rate) customers represent 79.5% of total historical churn. However, repeat buyers with `6+ orders` still exhibited a **15.95%** observed churn rate.
+- **Order Frequency:** Customers with one order last month (`18.05%` churn rate) and low-frequency (`2–3 orders`, `18.28%` churn rate) customers represent 79.5% of total historical churn. Customers with `6+ orders` still exhibited a **15.95%** observed churn rate.
 - **Product Category:** Highest observed churn occurs in `Mobile Phone` (**27.54%**) and `Mobile` (**27.19%**), compared to `Laptop & Accessory` (**10.24%**) and `Grocery` (**4.88%**).
 - **Payment Mode:** Cash on Delivery (**24.90%**) and E-wallet (**22.80%**) showed higher observed churn than Credit Card (**14.21%**), Debit Card (**15.38%**), and UPI (**17.39%**).
 
 ---
+
+![Churn rates by tenure, recency, monthly orders and original segment](reports/churn.png)
 
 ## Retention Segmentation Framework
 
@@ -107,6 +107,10 @@ Customers are categorized into three primary mutually exclusive priority segment
 > *Note: This concentration is based on historical observed churn in the dataset, not a predictive machine learning model.*
 
 ---
+
+### Missing-tenure sensitivity
+
+The original four groups remain reproducible. Inside Other, 47 of 71 customers with complaints and missing tenure churned (66.20%). Including those customers in a separate review queue would cover 816 of 948 historical churners (86.08%) across 2,642 customers. This is a retrospective comparison. The original KPIs below exclude that additional queue.
 
 ## Secondary Risk Overlay
 
@@ -155,64 +159,68 @@ All identified relationships reflect observed historical associations and risk p
 
 ---
 
-## Project Structure
+## Source quality and classification
 
-```text
-customer-churn-retention-analytics/
-│
-├── data/
-│   ├── raw/
-│   │   └── E Commerce Dataset.xlsx     # Source raw dataset
-│   └── cleaned/
-│       └── customer_churn_cleaned.csv  # Cleaned dataset with engineered features
-│
-├── notebooks/
-│   └── data_cleaning_and_analysis.ipynb # Primary Python analysis notebook
-│
-├── python/
-│   └── import_to_mysql.py              # Automated MySQL batch import script
-│
-├── sql/
-│   ├── 01_database_setup.sql           # Table DDL & schema setup
-│   ├── 02_data_validation.sql          # Baseline validation & null checks
-│   ├── 03_churn_analysis.sql           # Behavioral churn analysis queries
-│   └── 04_retention_segmentation.sql   # Segmentation & scenario analysis queries
-│
-├── reports/
-│   └── analysis_notes.md               # Analytical findings & operational playbook
-│
-├── powerbi/
-│   └── README.md                       # Power BI specifications & DAX measures
-│
-├── README.md                           # Main project documentation
-├── .gitignore                          # Git exclusion rules
-└── requirements.txt                    # Python dependencies
-```
+The original [workbook](data/raw/E%20Commerce%20Dataset.xlsx) includes an E Comm sheet and a Data Dict sheet. Order count and complaints refer to the last month. The source does not establish the churn horizon, measurement date or whether features preceded churn. External provenance and redistribution terms are undocumented. The original datasets and author attribution are preserved.
 
----
+Sorted by customer ID, all 2,815 pairs separated by 2,815 IDs share a churn label and differ by exactly 25 in cashback. Original priority coverage is 346/474 (73.00%) in the first half and 423/474 (89.24%) in the second. These are dependent observations. The script verifies the ID and cashback pattern before evaluating this snapshot.
 
-## How to Run & Reproduce
+The benchmark uses 18 original predictors, excluding ID, churn and engineered fields. It groups paired records and identical predictor profiles together. Five stratified group folds use seed 42. Imputation, scaling and one-hot encoding are fitted within each training fold. Results are arithmetic means across test folds. Precision and recall use a probability threshold of 0.50.
 
-### 1. Clone & Environment Setup
+| Model | ROC AUC | Average precision | Precision | Recall |
+|---|---:|---:|---:|---:|
+| Class prior | 0.5000 | 0.1684 | 0.0000 | 0.0000 |
+| Logistic regression | 0.8923 | 0.7085 | 0.7466 | 0.5148 |
+| Random forest | 0.9542 | 0.8495 | 0.8950 | 0.5538 |
+
+The forest identifies about 55% of labelled churners at this threshold. The prior predicts no positives, so its precision is reported as zero. Unknown feature timing and systematic record transformations limit generalisation. Validate prospectively on an independent, dated population before using scores for outreach.
+
+## Run from a fresh checkout
+
+Tested with Python 3.14, MySQL 8.0.46 and the direct versions in [requirements.txt](requirements.txt). Use MySQL 8.0.16+ for enforced checks. The notebook, benchmark and Power BI report can run independently of MySQL.
+
 ```bash
-git clone https://github.com/mdsulaimanqamar/customer-churn-retention-analytics.git
+git clone --branch feature/complete-retention-analysis https://github.com/DevcodeSulaiman/customer-churn-retention-analytics.git
 cd customer-churn-retention-analytics
-
-# Install dependencies
-pip install -r requirements.txt
+python -m venv .venv
+# Windows PowerShell
+.\.venv\Scripts\Activate.ps1
+# macOS or Linux instead
+# source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m unittest discover -s tests -v
+python python/benchmark.py
+python -m jupyter lab notebooks/data_cleaning_and_analysis.ipynb
 ```
 
-### 2. Run Data Cleaning & Analysis Notebook
-Open and run `notebooks/data_cleaning_and_analysis.ipynb` in Jupyter Notebook or VS Code to process `data/raw/E Commerce Dataset.xlsx` and generate `data/cleaned/customer_churn_cleaned.csv`.
+Run all cells with the project environment to regenerate the 33-column CSV from the original Excel file. The notebook overwrites the cleaned CSV. Tests use a temporary export and compare it with the committed snapshot. Run from the repository root. The shared [validation module](python/validation.py) checks schema, IDs, flag domains, missingness and segment consistency.
 
-### 3. Database Setup & MySQL Import
+### MySQL
+
+Use a dedicated analytics schema. From the repository root open the MySQL client with an account permitted to create the database and table. In the client run:
+
+```sql
+SOURCE sql/01_database_setup.sql
+```
+
+From a shell run the importer with your MySQL username. It prompts for the password or reads CHURN_DB_PASSWORD. Use --host and --port for a different server. The SQL files target customer_churn_analytics. The importer needs SELECT, INSERT and DELETE on its InnoDB table.
+
 ```bash
-# Execute DDL in MySQL
-mysql -u root -p < sql/01_database_setup.sql
-
-# Ingest cleaned dataset into MySQL table
-python python/import_to_mysql.py
+python python/import_to_mysql.py --user YOUR_MYSQL_USER
 ```
 
-### 4. Execute SQL Analytical Queries
-Run `sql/02_data_validation.sql`, `sql/03_churn_analysis.sql`, and `sql/04_retention_segmentation.sql` in MySQL Workbench or CLI.
+**Each successful import replaces the entire customer_churn snapshot.** It validates before deletion and commits once after reconciliation. Failed batches roll back the transaction. Setup preserves an existing table and does not retrofit constraints. Use a fresh schema to apply new constraints.
+
+Back in the MySQL client run:
+
+```sql
+SOURCE sql/02_data_validation.sql
+SOURCE sql/03_churn_analysis.sql
+SOURCE sql/04_retention_segmentation.sql
+```
+
+Expect zero exceptions in the final validation result. The last query compares the original targeting rule with the missing-tenure review option.
+
+### Power BI
+
+Open [powerbi/Churn.pbip](powerbi/Churn.pbip) in Power BI Desktop and refresh. The default source is the pinned repository CSV. For regenerated data set CsvPath to the local CSV. See [report setup and checks](powerbi/README.md). The report passed structural validation. Desktop rendering and refresh remain unverified.

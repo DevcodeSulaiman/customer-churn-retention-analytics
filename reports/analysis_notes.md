@@ -17,7 +17,7 @@
 - **37+ Months:** 4 customers | 0 churned | **0.00% observed churn rate**
 - **Missing Tenure Field:** 264 customers | 81 churned | **30.68% observed churn rate**
 
-**Key Insight:** Attrition is heavily front-loaded. Over 68% of all historical churn (653 out of 948) occurs within the first 90 days of customer tenure. Once customers pass the 3-month threshold, observed churn rates drop below 8%.
+**Key Insight:** The 0–3 month group accounts for 653 of 948 observed churners (68.88%). The snapshot cannot establish precise churn timing.
 
 ---
 
@@ -36,7 +36,7 @@
 - **11+ Days:** 308 customers | 19 churned | **6.17% observed churn rate**
 - **Missing Recency Data:** 307 customers | 54 churned | **17.59% observed churn rate**
 
-**Key Insight:** High recency of order activity does not inversely correlate with churn in this snapshot; customers with 0–2 days recency show the highest observed churn (24.92%), likely reflecting exit purchases or unresolved post-purchase issues preceding account abandonment.
+**Key Insight:** High recency of order activity does not inversely correlate with churn in this snapshot; customers with 0–2 days recency show the highest observed churn (24.92%). Investigate tenure and complaint mix before attributing this to post-purchase issues.
 
 ---
 
@@ -46,7 +46,9 @@
 - **4–5 Orders:** 385 customers | 42 churned | **10.91% observed churn rate**
 - **6+ Orders (High Frequency):** 840 customers | 134 churned | **15.95% observed churn rate**
 
-**Key Insight:** Single-purchase and low-frequency (2–3 orders) customers constitute the majority of churners (754 of 948, or 79.5%). However, repeat buyers with 6+ orders still experience notable attrition (15.95%), indicating that order volume alone does not fully protect against churn.
+- **Missing order count:** 258 customers | 18 churned | 6.98% observed churn rate
+
+**Key Insight:** Customers with one to three orders in the last month constitute the majority of churners (754 of 948, or 79.5%). However, repeat buyers with 6+ orders still experience notable attrition (15.95%), indicating that order volume alone does not fully protect against churn.
 
 ---
 
@@ -69,12 +71,12 @@
 - **Debit Card:** 2,314 customers | 356 churned | **15.38% observed churn rate**
 - **Credit Card:** 1,774 customers | 252 churned | **14.21% observed churn rate**
 
-**Key Insight:** Cash on Delivery and E-wallet users have substantially higher observed churn rates (>22%) compared to Credit/Debit card users (14%–15%), highlighting friction or lower platform commitment among cash and wallet payment preferences.
+**Key Insight:** Cash on Delivery and E-wallet users have substantially higher observed churn rates (>22%) compared to Credit/Debit card users (14%–15%). Customer mix may contribute to these differences.
 
 ---
 
 ## 8. Retention Segmentation Framework
-To target retention efforts efficiently, customers are assigned to four mutually exclusive priority segments based on tenure and complaint status:
+To target retention efforts efficiently, customers are assigned to three priority segments and one residual group based on tenure and complaint status:
 
 | Segment | Criteria | Customer Count | % of Customer Base | Historical Churners | Observed Churn Rate | % of Total Churn |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -86,15 +88,19 @@ To target retention efforts efficiently, customers are assigned to four mutually
 ### Priority Segments Combined Impact (Segments 1 + 2 + 3)
 - **Total Priority Base:** 2,571 customers (**45.67%** of overall customer base)
 - **Concentration of Churn:** 769 historical churners (**81.12%** of all historical churn)
-- *Takeaway:* By focusing retention interventions on these three core segments, the business addresses over 81% of historical attrition while contacting less than 46% of the customer base.
+- *Takeaway:* These rules cover 81.12% of churn labels in 45.67% of records. Actual campaign reach and lift are unknown.
 
 ---
+
+### Missing-tenure review
+
+Other contains 2,795 established customers without complaints (98 churners), 193 unknown-tenure customers without complaints (34 churners) and 71 unknown-tenure customers with complaints (47 churners). Reviewing the latter group alongside the original priority list increases historical coverage to 816/948 (86.08%). The corresponding 10% and 20% scenarios are 82 and 163. Verify tenure before assigning a lifecycle intervention.
 
 ## 9. Secondary Risk Overlay: High-Frequency + Complaint
 - **Criteria:** `order_count >= 6` AND `complaint_flag = 1`
 - **Customer Base:** 223 customers
 - **Historical Churners:** 74 churned (**33.18% observed churn rate**)
-- *Strategic Note:* This group is **NOT** a fourth mutually exclusive primary segment (members are already captured across Segments 1 and 3). Instead, it serves as a high-value operational risk overlay to prioritize immediate escalation for loyal customers facing service breakdown.
+- *Strategic Note:* This group is **NOT** a fourth mutually exclusive primary segment (62 belong to Segment 1, 157 to Segment 3 and four to Other, including two churners). Instead, it serves as a review queue based on recent volume and complaints. The median-based high_order_frequency feature uses two orders in this snapshot. Only the explicit six-order rule defines this overlay.
 
 ---
 
@@ -116,6 +122,9 @@ Evaluating hypothetical relative churn reductions across the priority segment ch
 3. **Observational Association vs Causality:** All reported relationships (e.g., tenure buckets, complaint flags) reflect observed historical patterns in static data. They should be interpreted as risk markers rather than proven causal mechanisms.
 
 ---
+
+4. **Record dependencies:** All 2,815 pairs separated by 2,815 IDs share the same churn label. Their cashback differs by 25. See the [grouped evaluation and sensitivity analysis](../README.md#source-quality-and-classification). The source does not explain this structure.
+5. **Observation window:** Order counts and complaints cover the last month. Lifetime order history, issue resolution and intervention effects are unknown.
 
 ## 12. Operational Retention Playbook (Proposed Business Actions)
 

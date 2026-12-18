@@ -7,9 +7,7 @@
 CREATE DATABASE IF NOT EXISTS customer_churn_analytics;
 USE customer_churn_analytics;
 
-DROP TABLE IF EXISTS customer_churn;
-
-CREATE TABLE customer_churn (
+CREATE TABLE IF NOT EXISTS customer_churn (
     customer_id INT PRIMARY KEY,
     churn TINYINT NOT NULL COMMENT '1 = Churned, 0 = Retained',
     tenure_months INT NULL COMMENT 'Tenure in months with company',
@@ -44,5 +42,11 @@ CREATE TABLE customer_churn (
     recent_purchase TINYINT NULL,
     high_app_engagement TINYINT NULL,
     dissatisfied_complainer TINYINT NULL,
-    retention_segment VARCHAR(50) NULL
+    retention_segment VARCHAR(50) NOT NULL,
+    CHECK (churn IN (0, 1)),
+    CHECK (complaint_flag IN (0, 1)),
+    CHECK (satisfaction_score BETWEEN 1 AND 5),
+    CHECK (tenure_months >= 0),
+    CHECK (order_count >= 1),
+    CHECK (days_since_last_order >= 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
