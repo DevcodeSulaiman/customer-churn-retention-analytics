@@ -65,7 +65,7 @@ The following questions guide the analysis. Early warning and intervention effec
 | **SQL Setup & Import** | MySQL table DDL setup and automated Python batch ingestion script | Completed |
 | **Behavioural Analysis** | SQL & Python investigation of churn drivers (tenure, complaints, payment, category) | Completed |
 | **Retention Segmentation** | 4 mutually exclusive retention segments + secondary risk overlay | Completed |
-| **Power BI Dashboard** | Three report pages and an import model with 15 DAX measures | Desktop verification pending |
+| **Power BI Dashboard** | Three report pages and an import model with 15 DAX measures | Verified in Power BI Desktop |
 | **Retrospective classification** | Prior, logistic regression and random forest with grouped evaluation | Evaluated |
 
 ---
@@ -223,4 +223,10 @@ Expect zero exceptions in the final validation result. The last query compares t
 
 ### Power BI
 
-Open [powerbi/Churn.pbip](powerbi/Churn.pbip) in Power BI Desktop and refresh. The default source is the pinned repository CSV. For regenerated data set CsvPath to the local CSV. See [report setup and checks](powerbi/README.md). The report passed structural validation. Desktop rendering and refresh remain unverified.
+[Download the Power BI dashboard](powerbi/Churn.pbix) and open it in Power BI Desktop for Windows. The PBIX includes the original cleaned snapshot and can refresh offline. For an editable project that refreshes from the pinned GitHub CSV, open [Churn.pbip](powerbi/Churn.pbip). Either version can read a regenerated CSV through the CsvPath parameter.
+
+![Executive overview with 5,630 customers, 16.84% churn and 83.16% retention](powerbi/screenshots/overview.png)
+
+[Behavioural drivers](powerbi/screenshots/drivers.png) · [Retention scenarios](powerbi/screenshots/retention.png) · [Setup and verification](powerbi/README.md)
+
+Desktop verification covered all three pages, the saved PBIX after reopening, offline and web refreshes, a local CSV refresh and a gender slicer check. The scenarios estimate customer counts under hypothetical reductions in historical churn.

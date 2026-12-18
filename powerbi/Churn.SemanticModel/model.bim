@@ -24,13 +24,15 @@
             "name": "Tenure",
             "sourceColumn": "tenure_bucket",
             "dataType": "string",
-            "summarizeBy": "none"
+            "summarizeBy": "none",
+            "sortByColumn": "Tenure order"
           },
           {
             "name": "Recency",
             "sourceColumn": "recency_segment",
             "dataType": "string",
-            "summarizeBy": "none"
+            "summarizeBy": "none",
+            "sortByColumn": "Recency order"
           },
           {
             "name": "Orders last month",
@@ -109,6 +111,20 @@
             "sourceColumn": "Action",
             "dataType": "string",
             "summarizeBy": "none"
+          },
+          {
+            "name": "Tenure order",
+            "dataType": "int64",
+            "sourceColumn": "Tenure order",
+            "isHidden": true,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Recency order",
+            "dataType": "int64",
+            "sourceColumn": "Recency order",
+            "isHidden": true,
+            "summarizeBy": "none"
           }
         ],
         "partitions": [
@@ -126,9 +142,11 @@
                 "    Typed = Table.TransformColumnTypes(Missing, {{\"customer_id\", Int64.Type}, {\"churn\", Int64.Type}, {\"complaint_flag\", Int64.Type}, {\"city_tier\", Int64.Type}, {\"satisfaction_score\", Int64.Type}, {\"order_count\", Int64.Type}, {\"tenure_missing\", Int64.Type}}, \"en-US\"),",
                 "    Buckets = Table.ReplaceValue(Typed,null,\"Unknown\",Replacer.ReplaceValue,{\"tenure_bucket\",\"recency_segment\",\"order_frequency_segment\"}),",
                 "    Status = Table.AddColumn(Buckets,\"Complaint\", each if [complaint_flag]=1 then \"Complaint\" else \"No complaint\", type text),",
-                "    Actions = Table.AddColumn(Status,\"Action\", each if [tenure_missing]=1 then \"Verify tenure\" else if [complaint_flag]=1 then \"Service recovery\" else if [retention_segment]=\"2. New + No Complaint\" then \"Onboarding\" else \"Monitor\", type text)",
+                "    Actions = Table.AddColumn(Status,\"Action\", each if [tenure_missing]=1 then \"Verify tenure\" else if [complaint_flag]=1 then \"Service recovery\" else if [retention_segment]=\"2. New + No Complaint\" then \"Onboarding\" else \"Monitor\", type text),",
+                "    TenureSort = Table.AddColumn(Actions, \"Tenure order\", each List.PositionOf({\"0-3 Months\",\"4-6 Months\",\"7-12 Months\",\"13-24 Months\",\"25-36 Months\",\"37+ Months\",\"Unknown\"}, [tenure_bucket]), Int64.Type),",
+                "    RecencySort = Table.AddColumn(TenureSort, \"Recency order\", each List.PositionOf({\"0-2 Days\",\"3-5 Days\",\"6-10 Days\",\"11+ Days\",\"Unknown\"}, [recency_segment]), Int64.Type)",
                 "in",
-                "    Actions"
+                "    RecencySort"
               ]
             }
           }

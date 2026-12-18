@@ -1,12 +1,19 @@
 # Customer Churn & Retention Analytics | Power BI
 
-Open [Churn.pbip](Churn.pbip) from a local checkout in Power BI Desktop for Windows with Power BI project and enhanced report format (PBIR) support. Keep the sibling report and semantic model directories together. The repository stores editable project files. No imported data cache or local credentials are committed.
+## Choose a version
+
+| File | Best for | Default refresh source |
+|---|---|---|
+| [Churn.pbix](Churn.pbix) | Viewing the dashboard offline in Power BI Desktop for Windows | Embedded copy of the committed cleaned CSV |
+| [Churn.pbip](Churn.pbip) | Editing the project from a local checkout | Public [CSV pinned to the audited revision](https://raw.githubusercontent.com/DevcodeSulaiman/customer-churn-retention-analytics/99f7fc2e4c49fca7c3edb5541d069209551c3386/data/cleaned/customer_churn_cleaned.csv) |
+
+The exported PBIX contains imported data and a compressed snapshot of the same CSV in Power Query. The PBIP uses a web source so changes to report definitions remain easy to review. The two files share the same visuals, measures and transformations. Keep the report and semantic model folders alongside the PBIP. Use a Desktop version with PBIP and enhanced report format (PBIR) support.
 
 ## Refresh
 
-1. Open the project and choose **Refresh**. The default Web source is the public cleaned CSV pinned to the audited Git revision. Select Anonymous for raw.githubusercontent.com if prompted.
-2. To analyse your own regenerated snapshot, use **Transform data → Edit parameters** and set **CsvPath** to the absolute path of the cleaned CSV. Apply and refresh. Clear the parameter to restore the pinned source. Avoid committing a machine-specific path.
-3. Compare the unfiltered cards with the checks below. Save a local PBIX copy if desired.
+1. Open the PBIX to see the saved results immediately. Refresh with an empty **CsvPath** to reload its embedded snapshot.
+2. For the PBIP, select **Refresh** after opening. If prompted, choose **Anonymous**, select the most specific CSV URL in the scope dropdown and click **Connect**.
+3. To use regenerated data in either version, go to **Transform data → Edit parameters**. Set **CsvPath** to the absolute path of the 33-column cleaned CSV, apply and refresh. Clear the parameter to restore the default source for that file. Keep local paths and credentials out of commits.
 
 ## Pages
 
@@ -29,4 +36,24 @@ Use city tier, gender and login device to filter each page. Select a bar or tabl
 | Overlay churn rate | 33.18% |
 | Unknown tenure with complaint | 71 |
 
-The [semantic model](Churn.SemanticModel/model.bim) contains the source parameter, Power Query transformations and DAX. Rates are fractions formatted as percentages. Shares use the selected population across segments. Blank denominators yield blank rates. The report definitions were schema-checked and the model deserialized with Microsoft Tabular libraries. Desktop refresh, visual layout and slicer interactions still require manual verification.
+The [semantic model](Churn.SemanticModel/model.bim) contains the source parameter, Power Query transformations and DAX. Rates are fractions formatted as percentages. Shares use the selected population across segments. Blank denominators yield blank rates.
+
+## Desktop verification
+
+Power BI Desktop 2.157.1354.0 opened the project and refreshed the pinned web source and local CSV separately. The exported PBIX reopened with saved data and refreshed from the embedded snapshot. Selecting **Female** on Executive overview produced 2,246 customers, 348 churners and 15.49% churn. Clearing the selection restored the totals above.
+
+The bar charts order tenure and recency by their numeric bucket order with unknowns last. The customer distribution shows exact counts. The action table shows all five groups, including both unknown-tenure groups.
+
+## Desktop screenshots
+
+### Executive overview
+
+![Customer totals, tenure distribution and segment results](screenshots/overview.png)
+
+### Behavioural drivers
+
+![Observed churn by satisfaction, recency, monthly order frequency, product category, payment and complaint](screenshots/drivers.png)
+
+### Retention scenarios
+
+![Priority coverage, 10% and 20% scenarios, complaint overlay and suggested actions](screenshots/retention.png)
